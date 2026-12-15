@@ -1,13 +1,13 @@
 # Mapa dos seis experimentos
 
-Os caminhos abaixo são relativos à raiz do repositório. **Seed 42** designa a execução original; a divisão do corpus permanece fixa com semente 42 mesmo quando a semente de treinamento muda.
+Os caminhos abaixo são relativos à raiz de `codigo/`. **Seed 42** designa a execução original; a divisão do corpus permanece fixa com semente 42 mesmo quando a semente de treinamento muda.
 
 | Modelo / execução | Código de treinamento | Script de avaliação | Resultados mais importantes |
 |---|---|---|---|
 | Regressão logística, original | `codigos/baseline_folha_completo.py` | `ferramentas/avaliar_regressao_teste.py` (adicional) | `analise_qualitativa/regressao_cinco_blocos.csv`, `regressao_previsoes_teste.csv` |
 | BiLSTM seed 42 | `codigos/bilstm_folha_completo.ipynb` | avaliação nos notebooks / CSV | `outputs/analise_artigo/resultados_finais.csv` |
-| BiLSTM seed 43 | `codigos/bilstm_seed43.ipynb` | notebook | logs/resultados na execução do notebook; métricas registradas na tabela do projeto |
-| BiLSTM seed 44 | `codigos/bilstm_seed44.ipynb` | notebook + análise no teste | `analise_qualitativa/bilstm_cinco_blocos.csv`, `bilstm_previsoes_teste.csv` |
+| BiLSTM seed 43 | `codigos/bilstm_seed43.ipynb` | notebook | [índice da repetição 43](outputs/repeticoes/bilstm_seed43/README.md); métricas registradas nos notebooks |
+| BiLSTM seed 44 | `codigos/bilstm_seed44.ipynb` | notebook + análise no teste | [índice da repetição 44](outputs/repeticoes/bilstm_seed44/README.md); `analise_qualitativa/bilstm_cinco_blocos.csv`, `bilstm_previsoes_teste.csv` |
 | BERTimbau Base seed 42 | `codigos/treinar_bertimbau_folha.py` | `codigos/avaliar_bertimbau_teste.py` e `avaliar_bertimbau_cinco_blocos.py` | `analise_qualitativa/bertimbau_cinco_blocos.csv`, `bertimbau_previsoes_teste.csv` |
 | BERTimbau Base seed 43 | script principal com semente de treinamento ajustada na execução original | `codigos/avaliar_bertimbau_seed43.py` | logs de avaliação; checkpoint não incluído |
 | BERTimbau Base seed 44 | script principal com semente de treinamento ajustada na execução original | `codigos/avaliar_bertimbau_seed44.py` | logs de avaliação; checkpoint não incluído |
@@ -16,6 +16,10 @@ Os caminhos abaixo são relativos à raiz do repositório. **Seed 42** designa a
 | NorBERTo Base longo, seed 44 | módulo original de treino **não incluído no ZIP** | `codigos/avaliar_norberto_seed44.py` (import ausente no ZIP) | `outputs/repeticoes/seed44/norberto_base_8192/` |
 | NorBERTo Base 128, seed 42 | `codigos/experimentos_norberto_bertimbau.py` (`--modelo norberto-128`) | `codigos/avaliar_teste_contexto_longo.py` | `outputs/experimentos_contexto_longo/norberto_base_128/`; `analise_qualitativa/norberto_128_*` |
 | BERTimbau hierárquico, seed 42 | **protocolo final:** `codigos/experimentos_norberto_bertimbau.py` (`--modelo bertimbau-hierarquico`) | `codigos/avaliar_teste_contexto_longo.py` | `outputs/experimentos_contexto_longo/bertimbau_hierarquico_completo/`; `analise_qualitativa/bertimbau_hierarquico_*` |
+
+### Índice das repetições
+
+A pasta [**`outputs/repeticoes/`**](outputs/repeticoes/README.md) mostra, numa única tabela, **BiLSTM, BERTimbau e NorBERTo nas sementes 42, 43 e 44**, com links para os notebooks ou resultados disponíveis. As pastas da BiLSTM contêm documentação e links; os checkpoints não foram exportados.
 
 ### Por que `seed44/norberto_base_8192` está em outra pasta?
 
