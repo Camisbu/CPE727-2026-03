@@ -2,7 +2,8 @@ name: Importar Trabalho Final - Camila Castro
 on:
   push:
     paths:
-      - "CPE727_SUBMISSAO_CAMILA_SEM_EMAIL.zip"
+      - "CamilaCastro.zip"
+      - ".github/workflows/importar-camila.yml"
   workflow_dispatch:
 
 permissions:
@@ -21,7 +22,7 @@ jobs:
           python - <<'PY'
           from pathlib import Path, PurePosixPath
           from zipfile import ZipFile
-          pacote = Path("CPE727_SUBMISSAO_CAMILA_SEM_EMAIL.zip")
+          pacote = Path("CamilaCastro.zip")
           if not pacote.is_file():
               raise SystemExit("Arquivo ZIP nao encontrado.")
           obrigatorios = {
@@ -55,7 +56,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add TrabalhoFinal/CamilaCastro
-          git rm -f CPE727_SUBMISSAO_CAMILA_SEM_EMAIL.zip
+          git rm -f CamilaCastro.zip
           git rm -f .github/workflows/importar-camila.yml
           git commit -m "Trabalho Final - Camila Castro"
           git push origin HEAD:main
