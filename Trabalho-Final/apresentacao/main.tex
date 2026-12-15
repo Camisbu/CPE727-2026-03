@@ -12,7 +12,7 @@
 
 \graphicspath{{../figuras/}}
 \newcommand{\mstd}[2]{$#1 \pm #2$}
-\newcommand{\mstb}[2]{{\boldmath$#1 \pm #2$}}
+\newcommand{\mstb}[2]{{\rmfamily\bfseries #1 {\boldmath$\pm$} #2}}
 \newcommand{\fonte}[1]{\par\vfill{\tiny\color{gray}#1}}
 \setbeamertemplate{navigation symbols}{}
 
@@ -179,6 +179,24 @@
 \begin{frame}{Aumento de dados: reais + R3GAN}
   \centering
   \includegraphics[height=0.78\textheight]{tstr_aumentacao_delta_fa.pdf}
+\end{frame}
+
+\begin{frame}{TSTR: resultados}
+  \centering
+  \large\renewcommand{\arraystretch}{1.5}\setlength{\tabcolsep}{4pt}
+  $P_D = 95\%$, conjunto de teste, média $\pm$ desvio em 10 rodadas\\[4mm]
+  \begin{tabular}{lcccc}
+    \toprule
+     & \multicolumn{2}{c}{MLP} & \multicolumn{2}{c}{CNN} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Treino & SP (\%) & $F_A$ (\%) & SP (\%) & $F_A$ (\%) \\
+    \midrule
+    Real (TRTR) & \mstd{95{,}96}{0{,}35} & \mstd{3{,}06}{0{,}70} & \mstd{96{,}43}{0{,}30} & \mstd{2{,}11}{0{,}60} \\
+    WGAN-GP & \mstd{95{,}75}{0{,}38} & \mstd{3{,}48}{0{,}76} & \mstd{95{,}93}{0{,}36} & \mstd{3{,}11}{0{,}72} \\
+    R3GAN & \mstd{95{,}66}{0{,}46} & \mstd{3{,}65}{0{,}93} & \mstb{96{,}05}{0{,}32} & \mstb{2{,}87}{0{,}64} \\
+    VAE & \mstb{95{,}84}{0{,}35} & \mstb{3{,}30}{0{,}71} & \mstd{95{,}74}{0{,}42} & \mstd{3{,}50}{0{,}85} \\
+    \bottomrule
+  \end{tabular}
 \end{frame}
 
 %------------------------------------------------
