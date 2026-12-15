@@ -37,8 +37,9 @@ O quadro consolidado está também em [`RESUMO_6_MODELOS.csv`](RESUMO_6_MODELOS.
 Consulte [MAPA_DOS_EXPERIMENTOS.md](MAPA_DOS_EXPERIMENTOS.md), que liga **cada modelo** a seu script, seed e arquivos de resultados.
 
 - [`codigos/`](codigos/) — scripts e notebooks originais, **sem modificação do conteúdo**.
-- [`analise_qualitativa/`](analise_qualitativa/) — previsões individuais, cinco blocos, e exemplos de erros.
-- [`outputs/`](outputs/) — métricas, parâmetros, matrizes e resumos produzidos pelos experimentos, com diretórios originais preservados.
+- [**`analise_qualitativa/README.md`**](analise_qualitativa/README.md) — previsões alinhadas, cinco blocos e exemplos de erros, **sem novo treinamento**.
+- [**`outputs/experimentos_contexto_longo/README.md`**](outputs/experimentos_contexto_longo/README.md) — protocolos e resultados originais da **comparação de cobertura textual** (inclui NorBERTo 128 como controle de entrada curta).
+- [`outputs/`](outputs/) — demais métricas, parâmetros, matrizes e resumos, com diretórios originais preservados.
 - [**`outputs/repeticoes/README.md`**](outputs/repeticoes/README.md) — **índice das três redes neurais nas seeds 43 e 44**, incluindo links para os notebooks BiLSTM. Checkpoints ausentes são indicados explicitamente.
 - [`ferramentas/`](ferramentas/) — scripts **adicionais** desta organização para verificação dos CSVs e avaliação independente da regressão.
 - [`historico_exploratorio/`](historico_exploratorio/) — scripts que não devem ser confundidos com os seis protocolos finais.
