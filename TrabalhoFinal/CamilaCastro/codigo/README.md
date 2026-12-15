@@ -1,5 +1,9 @@
 # CPE727 — Classificação temática de notícias em português
 
+**Autora:** Camila Bueno de Castro  
+**Disciplina:** CPE727 — Aprendizado Profundo, COPPE/UFRJ  
+**Período:** 2026/03
+
 Projeto de classificação supervisionada de notícias da **Folha de S.Paulo**, com base pública [`emdemor/news-of-the-brazilian-newspaper`](https://huggingface.co/datasets/emdemor/news-of-the-brazilian-newspaper).
 
 **Seis experimentos finalizados**: TF-IDF + regressão logística; BiLSTM; BERTimbau Base; NorBERTo Base longo; NorBERTo Base 128; BERTimbau hierárquico.
