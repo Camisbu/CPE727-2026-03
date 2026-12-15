@@ -19,7 +19,7 @@ Os caminhos abaixo são relativos à raiz de `codigo/`. **Seed 42** designa a ex
 
 ### Por que NorBERTo Base 128 aparece em duas pastas?
 
-É **um único experimento (seed 42)**, registrado em duas etapas. Em [`outputs/experimentos_contexto_longo/`](outputs/experimentos_contexto_longo/README.md) estão a configuração, métricas e previsões originais. Em [`analise_qualitativa/`](analise_qualitativa/README.md) estão as previsões alinhadas entre modelos e os F1 dos **cinco subconjuntos do mesmo teste**, sem novo treinamento.
+É **um único experimento (seed 42)**, registrado em duas etapas. Em [`outputs/experimentos_contexto_longo/`](outputs/experimentos_contexto_longo/README.md) estão a configuração, métricas e previsões originais. Em [`analise_qualitativa/`](analise_qualitativa/) estão as previsões alinhadas entre modelos e os F1 dos **cinco subconjuntos do mesmo teste**, sem novo treinamento.
 
 A expressão **`experimentos_contexto_longo`** nomeia a série de comparação da cobertura textual: o **NorBERTo 128 é a condição de entrada curta**, comparada ao NorBERTo 8192, e não um segundo modelo longo.
 
