@@ -1,0 +1,15 @@
+ATENCAO: PACOTE DE CODIGO, AINDA NAO E UMA SUBMISSAO COMPLETA.
+
+1. Renomeie a pasta "CamilaCastro" com seu primeiro nome + sobrenome,
+   iniciais maiusculas, sem espacos nem acentos, conforme README do professor.
+2. Coloque o artigo final em "artigo.pdf" nesta pasta.
+3. Coloque a apresentacao final em "apresentacao.pdf" nesta pasta.
+4. Confira se "codigo/Dockerfile" e "codigo/README.md" estao presentes.
+5. A auditoria de CSVs foi verificada, mas o build Docker nao foi executado.
+   Confira a reprodutibilidade antes de declarar que atende integralmente.
+6. Os arquivos importados do CDI podem exigir autorizacao para publicacao.
+7. Para publicar: fork do repositorio natmourajr/CPE727-2026-03,
+   adicionar APENAS TrabalhoFinal/SeuCamilaCastro, enviar Pull Request.
+   O README do professor esta em TrabalhoFinal/README.md (singular),
+   embora use "TrabalhosFinais" (plural) em exemplos internos.
+8. Retire esta nota de instrucoes, se desejar, antes do PR.
