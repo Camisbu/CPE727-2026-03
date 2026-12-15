@@ -12,7 +12,7 @@
 ## Lacunas reais do ZIP original
 
 1. **`experimentos_norberto_seed43.py` e `experimentos_norberto_seed44.py` não estão incluídos.** Os scripts originais `avaliar_norberto_seed43.py`/`seed44.py` os importam e, por isso, **não executam diretamente** sem tais módulos. Não foram inventados substitutos como se fossem os arquivos originais.
-2. **`outputs/experimentos_contexto_longo/indices_divisao_42.npz` não foi exportado.** O original era usado para verificar a identidade dos particionamentos. Um utilitário opcional `ferramentas/reconstruir_indices.py` consegue **recriá-lo a partir da base pública**, após conferir o fingerprint com os arquivos de configuração, mas o arquivo recriado não é apresentado como cópia do original.
+2. **`outputs/experimentos_contexto_longo/indices_divisao_42.npz` não foi exportado.** O original era usado para verificar a identidade dos particionamentos. Nenhuma cópia dos índices originais está incluída; a conferência das métricas utiliza os arquivos de previsões já salvos.
 3. **Checkpoints finamente ajustados não estavam no ZIP** (só alguns metadados de configuração). O pacote não permite inferência com os pesos originais sem obter os checkpoints.
 4. **Execuções BERTimbau seeds 43/44** têm scripts de avaliação preservados, mas os CSVs completos de métricas/predições individuais dessas seeds não estavam presentes na exportação (os resultados foram apresentados em logs na conversa).
 5. A avaliação de teste da regressão foi realizada no Jupyter; o script original `baseline_folha_completo.py` termina na **validação**. Incluiu-se um **utilitário novo e separado** que ajusta a regressão e avalia o teste com os mesmos procedimentos, preservando o original.
