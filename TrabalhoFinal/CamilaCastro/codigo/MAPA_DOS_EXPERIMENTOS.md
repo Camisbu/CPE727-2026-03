@@ -17,6 +17,12 @@ Os caminhos abaixo são relativos à raiz de `codigo/`. **Seed 42** designa a ex
 | NorBERTo Base 128, seed 42 | `codigos/experimentos_norberto_bertimbau.py` (`--modelo norberto-128`) | `codigos/avaliar_teste_contexto_longo.py` | `outputs/experimentos_contexto_longo/norberto_base_128/`; `analise_qualitativa/norberto_128_*` |
 | BERTimbau hierárquico, seed 42 | **protocolo final:** `codigos/experimentos_norberto_bertimbau.py` (`--modelo bertimbau-hierarquico`) | `codigos/avaliar_teste_contexto_longo.py` | `outputs/experimentos_contexto_longo/bertimbau_hierarquico_completo/`; `analise_qualitativa/bertimbau_hierarquico_*` |
 
+### Por que NorBERTo Base 128 aparece em duas pastas?
+
+É **um único experimento (seed 42)**, registrado em duas etapas. Em [`outputs/experimentos_contexto_longo/`](outputs/experimentos_contexto_longo/README.md) estão a configuração, métricas e previsões originais. Em [`analise_qualitativa/`](analise_qualitativa/README.md) estão as previsões alinhadas entre modelos e os F1 dos **cinco subconjuntos do mesmo teste**, sem novo treinamento.
+
+A expressão **`experimentos_contexto_longo`** nomeia a série de comparação da cobertura textual: o **NorBERTo 128 é a condição de entrada curta**, comparada ao NorBERTo 8192, e não um segundo modelo longo.
+
 ### Índice das repetições
 
 A pasta [**`outputs/repeticoes/`**](outputs/repeticoes/README.md) mostra, numa única tabela, **BiLSTM, BERTimbau e NorBERTo nas sementes 42, 43 e 44**, com links para os notebooks ou resultados disponíveis. As pastas da BiLSTM contêm documentação e links; os checkpoints não foram exportados.
