@@ -15,7 +15,7 @@ O NorBERTo hierárquico 128 é **um sétimo experimento não incluído** neste p
 - Treino: **55.864**; validação: **11.971**; teste reservado: **11.971**. Divisão estratificada, semente 42.
 - Três seeds de treinamento (42, 43, 44) para os três modelos neurais principais.
 - Cinco blocos estratificados **disjuntos do mesmo teste**, usados para descrever dispersão entre grupos de notícias. **Não** constituem cinco treinamentos nem validação cruzada.
-- Ambiente relatado: CDI com GPU NVIDIA H100 80 GB HBM3. Os scripts incluem diferentes bibliotecas e configurações; não se trata de benchmark de execução uniformemente controlado.
+- Ambiente de treinamento: GPU NVIDIA H100 80 GB HBM3. Os scripts utilizam diferentes bibliotecas e configurações; os tempos de execução não constituem um benchmark uniformemente controlado.
 
 ## F1 macro no teste (execução original)
 
@@ -43,7 +43,6 @@ Consulte [MAPA_DOS_EXPERIMENTOS.md](MAPA_DOS_EXPERIMENTOS.md), que liga **cada m
 - [**`outputs/repeticoes/README.md`**](outputs/repeticoes/README.md) — **índice das três redes neurais nas seeds 43 e 44**, incluindo links para os notebooks BiLSTM. Checkpoints ausentes são indicados explicitamente.
 - [`ferramentas/`](ferramentas/) — scripts **adicionais** desta organização para verificação dos CSVs e avaliação independente da regressão.
 - [`historico_exploratorio/`](historico_exploratorio/) — scripts que não devem ser confundidos com os seis protocolos finais.
-- [`AUDITORIA_E_LIMITACOES.md`](AUDITORIA_E_LIMITACOES.md) — inventário das lacunas do ZIP recebido e limitações de reprodução.
 
 ### Verificação rápida, sem GPU e sem treinar
 
@@ -57,17 +56,13 @@ O script reconstrói o F1 nos cinco blocos a partir dos **CSVs já salvos**, con
 
 ### Reprodução dos treinamentos
 
-O código utiliza a base pública no Hugging Face e, em vários casos, caminhos próprios do CDI. O arquivo `requirements_original.txt` é um registro de dependências do projeto, **não um ambiente integralmente testado para os seis experimentos**: o treinamento NorBERTo foi também observado com PyTorch 2.6.0+cu124. Dependências, versões, GPU, acesso a pesos pré-treinados e caminhos devem ser ajustados conforme o ambiente.
+O código utiliza a base pública no Hugging Face e, em vários casos, caminhos absolutos do ambiente de execução original. O arquivo `requirements_original.txt` registra dependências do projeto, mas não representa um ambiente único testado para os seis experimentos: o treinamento NorBERTo foi também registrado com PyTorch 2.6.0+cu124. Dependências, versões, GPU, acesso a pesos pré-treinados e caminhos podem exigir ajustes em outro ambiente.
 
-**Importante:** os pesos finamente ajustados e o arquivo de índices original não foram enviados no ZIP, e há duas dependências ausentes para avaliação das seeds adicionais do NorBERTo. Assim, este pacote permite **auditar métricas e previsões**, mas **não promete reproduzir todos os treinamentos/checkpoints da forma exata**. Consulte a auditoria antes de executar.
-
-## Publicação
-
-Antes de publicar externamente, verifique autorização para compartilhar arquivos extraídos do CDI corporativo. Os scripts foram inspecionados por padrões simples de credenciais e dados pessoais, mas essa verificação **não substitui autorização nem auditoria de segurança**. A base completa, pesos e arquivos de ambiente não são incluídos.
+**Limitações técnicas:** os checkpoints ajustados e o arquivo de índices original não integram esta entrega, e há duas dependências de código ausentes para reavaliar as seeds adicionais do NorBERTo. Os arquivos disponíveis permitem **verificar métricas e previsões salvas**, mas não reproduzir integralmente todas as execuções sem ajustes e recursos adicionais.
 
 ## Ambiente Docker e reprodução (exigência da disciplina)
 
-O arquivo `Dockerfile` usa a imagem pública **`pytorch/pytorch:2.6.0-cuda12.4-cudnn9-runtime`** e instala as demais dependências listadas em `requirements_docker.txt`. `requirements_original.txt` preserva as versões originalmente exportadas do CDI, que não coincidem integralmente com a imagem Docker. **O build Docker não foi executado/testado neste pacote**, e os scripts originais podem exigir ajustes nos caminhos do CDI; leia `AUDITORIA_E_LIMITACOES.md` antes de tentar treinar ou inferir novamente.
+O arquivo `Dockerfile` usa a imagem pública **`pytorch/pytorch:2.6.0-cuda12.4-cudnn9-runtime`** e instala as dependências de `requirements_docker.txt`. `requirements_original.txt` registra versões do ambiente experimental que podem diferir das usadas na imagem Docker. **O build Docker não foi executado/testado nesta entrega.** Alguns scripts contêm caminhos absolutos do ambiente de treinamento, que podem precisar ser adaptados para novas execuções.
 
 ### Construção da imagem
 
@@ -106,7 +101,7 @@ docker run --rm --gpus all cpe727-classificacao-folha python codigos/experimento
 
 **Observação importante:** os comandos Docker acima ilustram como iniciar os scripts. Por padrão, os resultados gerados dentro do contêiner se perdem ao encerrá-lo; para persistência, monte um volume de saída apropriado. O treinamento de NorBERTo longo usa entradas de até **8192 tokens** e o ambiente utilizado originalmente dispunha de **NVIDIA H100 de 80 GB**. Não há comprovação de que outro hardware ou imagem reproduza tempos, consumo de memória e resultados idênticos.
 
-Os notebooks BiLSTM (`codigos/bilstm_*.ipynb`) devem ser executados em ambiente Jupyter; incluem material exploratório e não foram convertidos em scripts lineares. Os scripts de teste BERTimbau e NorBERTo precisam dos checkpoints treinados; **não estão incluídos**. Em particular, `avaliar_norberto_seed43.py` e `avaliar_norberto_seed44.py` dependem de módulos originais ausentes, conforme a auditoria.
+Os notebooks BiLSTM (`codigos/bilstm_*.ipynb`) devem ser executados em ambiente Jupyter; incluem material exploratório e não foram convertidos em scripts lineares. Os scripts de teste BERTimbau e NorBERTo precisam dos checkpoints treinados; **não estão incluídos**. Em particular, `avaliar_norberto_seed43.py` e `avaliar_norberto_seed44.py` dependem de módulos não incluídos nesta entrega.
 
 ### Resultados esperados
 
@@ -115,4 +110,4 @@ Os notebooks BiLSTM (`codigos/bilstm_*.ipynb`) devem ser executados em ambiente 
 - `outputs/repeticoes/`: resultados preservados das sementes adicionais.
 - `RESUMO_6_MODELOS.csv`: F1 macro dos seis experimentos finais.
 
-**Limitação de reprodutibilidade:** o comando padrão permite auditar os resultados arquivados. O conjunto de scripts e artefatos disponíveis **não permite afirmar reprodução integral dos seis treinos, inferências e benchmarks**, especialmente com checkpoints ausentes e referências a diretórios CDI. Consulte `MAPA_DOS_EXPERIMENTOS.md` para vincular cada modelo ao código e aos resultados corretos.
+**Limitação de reprodutibilidade:** o comando padrão permite conferir os resultados salvos. A reprodução integral dos seis treinamentos e inferências pode exigir checkpoints, recursos computacionais e ajustes de caminhos que não fazem parte desta entrega. Consulte [o mapa dos experimentos](MAPA_DOS_EXPERIMENTOS.md) para vincular cada modelo a seu código e aos resultados correspondentes.
