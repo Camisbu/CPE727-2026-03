@@ -1,0 +1,34 @@
+\appendices
+\section{Arquitetura das redes}\label{ap:arquitetura}
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\dblfloatpagefraction}{0.8}
+
+A \cref{fig:arquitetura} mostra o gerador das GANs, que é também o decodificador do \vae{}. A \cref{fig:arquitetura_critico}
+mostra o crítico das GANs, e a \cref{fig:arquitetura_vae}, o \vae{} completo, cujo codificador tem o mesmo corpo do crítico.
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{figuras/arquitetura_gerador_V5.pdf}
+  \caption{Arquitetura do gerador das GANs e do decodificador do \vae{}. As setas tracejadas indicam os oito canais de
+  coordenadas concatenados à entrada das três primeiras convoluções. Na saída, os anéis constantes são fixados e a soma
+  das frações de energia é normalizada para 1.}
+  \label{fig:arquitetura}
+\end{figure*}
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.62\textwidth]{figuras/arquitetura_critico.pdf}
+  \caption{Crítico das GANs: quatro convoluções de passo 2, com os oito canais de coordenadas na entrada de cada uma,
+  resumem os 100 anéis em 896 atributos, e uma camada linear dá o escore $D(\bm{x})$.}
+  \label{fig:arquitetura_critico}
+\end{figure*}
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{figuras/arquitetura_vae.pdf}
+  \caption{\vae{}. O codificador tem o mesmo corpo convolucional do crítico. Duas camadas lineares dão $\bm{\mu}$ e
+  $\log \bm{\sigma}^2$, o vetor latente é sorteado por $\bm{z} = \bm{\mu} + \bm{\sigma} \odot \bm{\epsilon}$, com
+  $\bm{\epsilon} \sim \mathcal{N}(\bm{0}, \bm{I})$, e o decodificador, a mesma rede do gerador, reconstrói os 100 anéis.}
+  \label{fig:arquitetura_vae}
+\end{figure*}

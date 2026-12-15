@@ -1,0 +1,29 @@
+% ------------------------------------------------------------
+% Estilos comuns aos esquemas TikZ das aberturas de seção
+% (carregar no preâmbulo: \input{tikz/estilos})
+% Cores seguem os gráficos: real = azul preenchido, sintético = preto
+% ------------------------------------------------------------
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds,decorations.pathreplacing,shapes.geometric}
+
+\definecolor{realazul}{HTML}{3399FF}
+\definecolor{realclaro}{HTML}{CCE5FF}
+\definecolor{valid}{HTML}{F28E2B}
+\definecolor{validclaro}{HTML}{FDE3C8}
+\definecolor{sintcinza}{HTML}{333333}
+\definecolor{caixa}{HTML}{F2F2F2}
+\definecolor{okverde}{HTML}{2CA02C}
+\definecolor{ruimverm}{HTML}{D62728}
+
+\tikzset{
+  % espaçamento fixo em torno de =, <, + dentro dos nós (evita esticar)
+  every node/.append style={execute at begin node={\thickmuskip=5mu\relax\medmuskip=4mu\relax}},
+  bloco/.style={draw, rounded corners=2pt, fill=caixa, align=center,
+                font=\scriptsize, inner sep=3pt, minimum height=6mm},
+  rede/.style={draw, thick, rounded corners=3pt, fill=realclaro, align=center,
+               font=\scriptsize\bfseries, minimum width=16mm, minimum height=8mm},
+  seta/.style={-{Stealth[length=2mm]}, thick},
+  rotulo/.style={font=\tiny, align=center},
+  celtreino/.style={draw=white, fill=realazul, minimum width=4.2mm, minimum height=3.4mm, inner sep=0pt},
+  celval/.style={draw=white, fill=valid, minimum width=4.2mm, minimum height=3.4mm, inner sep=0pt},
+}

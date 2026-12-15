@@ -1,0 +1,56 @@
+% Esquema — as três formulações de treino sobre a mesma rede
+\begin{tikzpicture}[font=\scriptsize]
+  % =================== WGAN-GP ===================
+  \begin{scope}[shift={(0,0)}]
+    \node[font=\small\bfseries, text=dexpiBlue] at (1.6,2.0) {WGAN-GP};
+    \node[bloco, fill=white] (z1) at (0,1.1) {$z$};
+    \node[rede, minimum width=9mm] (g1) at (1.1,1.1) {$G$};
+    \node[bloco] (xs1) at (2.3,1.1) {$\tilde{x}$};
+    \node[bloco, fill=realclaro] (xr1) at (2.3,0.15) {$x$};
+    \node[rede, fill=validclaro, minimum width=9mm] (d1) at (3.4,0.62) {$D$};
+    \draw[seta] (z1) -- (g1); \draw[seta] (g1) -- (xs1);
+    \draw[seta] (xs1) -- (d1); \draw[seta] (xr1) -- (d1);
+    \node[rotulo, text width=46mm, anchor=north] at (1.7,-0.45)
+      {$D$ estima a distância de Wasserstein\\
+       penalidade de gradiente (GP)\\
+       3 passos de $D$ por passo de $G$};
+  \end{scope}
+
+  % =================== R3GAN ===================
+  \begin{scope}[shift={(4.7,0)}]
+    \node[font=\small\bfseries, text=dexpiBlue] at (1.6,2.0) {R3GAN};
+    \node[bloco, fill=white] (z2) at (0,1.1) {$z$};
+    \node[rede, minimum width=9mm] (g2) at (1.1,1.1) {$G$};
+    \node[bloco] (xs2) at (2.3,1.1) {$\tilde{x}$};
+    \node[bloco, fill=realclaro] (xr2) at (2.3,0.15) {$x$};
+    \node[rede, fill=validclaro, minimum width=9mm] (d2) at (3.4,0.62) {$D$};
+    \draw[seta] (z2) -- (g2); \draw[seta] (g2) -- (xs2);
+    \draw[seta] (xs2) -- (d2); \draw[seta] (xr2) -- (d2);
+    \draw[decorate, decoration={brace, amplitude=3pt, mirror}, gray] (2.75,0.0) -- (2.75,1.25);
+    \node[rotulo, text width=46mm, anchor=north] at (1.7,-0.45)
+      {$D$ compara pares: $D(\tilde{x}) - D(x)$\\
+       penalidades $R_1$ (reais) e $R_2$ (gerados)\\
+       1 passo de $D$ por passo de $G$};
+  \end{scope}
+
+  % =================== VAE ===================
+  \begin{scope}[shift={(9.4,0)}]
+    \node[font=\small\bfseries, text=dexpiBlue] at (1.7,2.0) {VAE};
+    \node[bloco, fill=realclaro] (x3) at (0,0.62) {$x$};
+    \node[rede, fill=validclaro, minimum width=9mm] (e3) at (1.0,0.62) {cod.};
+    \node[bloco, fill=white] (z3) at (2.05,0.62) {$\mu, \sigma$\\$\to z$};
+    \node[rede, minimum width=9mm] (d3) at (3.1,0.62) {dec.};
+    \node[bloco] (xh3) at (4.0,0.62) {$\hat{x}$};
+    \draw[seta] (x3) -- (e3); \draw[seta] (e3) -- (z3);
+    \draw[seta] (z3) -- (d3); \draw[seta] (d3) -- (xh3);
+    \node[rotulo, text=gray] at (2.05,1.35) {$D_{\mathrm{KL}}$ até $\mathcal{N}(0, I)$};
+    \node[rotulo, text width=46mm, anchor=north] at (1.9,-0.45)
+      {maximiza o limite variacional\\
+       reconstrução + $D_{\mathrm{KL}}$\\
+       decodificador = gerador das GANs};
+  \end{scope}
+
+  % separadores
+  \draw[gray!50] (4.25,-1.5) -- (4.25,2.2);
+  \draw[gray!50] (8.95,-1.5) -- (8.95,2.2);
+\end{tikzpicture}

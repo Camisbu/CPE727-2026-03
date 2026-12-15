@@ -1,0 +1,26 @@
+% Gráfico — distância por anel (d_JS) contra a diferença de F_A para o TRTR, em P_D = 95%
+\begin{tikzpicture}
+  \begin{axis}[
+      width=7.6cm, height=5.6cm,
+      xlabel={$d_{\mathrm{JS}}$ por anel, elétrons (\%)},
+      ylabel={$\Delta F_A$ contra o TRTR (p.p.)},
+      label style={font=\scriptsize}, tick label style={font=\scriptsize},
+      xmin=6.4, xmax=12.4, ymin=0, ymax=1.6,
+      /pgf/number format/use comma,
+      legend style={font=\scriptsize, at={(0.03,0.97)}, anchor=north west, draw=none, fill=none},
+      legend cell align=left]
+    % MLP
+    \addplot[only marks, mark=*, mark size=2.4pt, color=realazul] coordinates
+      {(8.16,0.42) (7.74,0.59) (11.58,0.24)};
+    % CNN
+    \addplot[only marks, mark=square*, mark size=2.4pt, color=valid] coordinates
+      {(8.16,1.00) (7.74,0.76) (11.58,1.39)};
+    \legend{MLP, CNN}
+    \node[font=\tiny, anchor=west] at (axis cs:8.25,0.40) {WGAN-GP};
+    \node[font=\tiny, anchor=east] at (axis cs:7.65,0.59) {R3GAN};
+    \node[font=\tiny, anchor=east] at (axis cs:11.48,0.24) {VAE};
+    \node[font=\tiny, anchor=west] at (axis cs:8.25,1.00) {WGAN-GP};
+    \node[font=\tiny, anchor=east] at (axis cs:7.65,0.76) {R3GAN};
+    \node[font=\tiny, anchor=east] at (axis cs:11.48,1.39) {VAE};
+  \end{axis}
+\end{tikzpicture}

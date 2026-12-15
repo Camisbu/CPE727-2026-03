@@ -1,0 +1,198 @@
+% Apresentação do artigo final — CPE727 Aprendizado Profundo (COPPE/UFRJ)
+% Tema DEXPI (template da disciplina). Compilar nesta pasta: ../bin/tectonic -X compile main.tex
+\documentclass[aspectratio=169,xcolor=dvipsnames]{beamer}
+\usetheme{DEXPI}
+
+\usepackage[portuguese]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\input{tikz/estilos}
+
+\graphicspath{{../figuras/}}
+\newcommand{\mstd}[2]{$#1 \pm #2$}
+\newcommand{\mstb}[2]{{\boldmath$#1 \pm #2$}}
+\newcommand{\fonte}[1]{\par\vfill{\tiny\color{gray}#1}}
+\setbeamertemplate{navigation symbols}{}
+
+\title{Modelos Generativos no \textit{Crack} do ATLAS}
+\subtitle{WGAN-GP, R3GAN e VAE para o \textit{Ringer}}
+\author{Pedro Henrique Batista Campos}
+\institute{CPE727 Aprendizado Profundo -- PEE/COPPE/UFRJ}
+\date{Dezembro de 2026}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+%------------------------------------------------
+\section{Introdução}
+%------------------------------------------------
+
+\begin{frame}{Contextualização}
+  \footnotesize
+  O \textit{trigger} do ATLAS reduz 40 MHz de colisões a cerca de 1 kHz gravados. No HLT, o \textit{Ringer}
+  separa elétrons de jatos a partir de 100 anéis de energia, com uma rede para cada região de $\eta$ e $E_T$.
+
+  \vspace{2mm}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=\textwidth]{calorimetros_atlas.png}\\
+      {\tiny Calorímetros do ATLAS: barril, tampas e calorímetro frontal.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[height=0.62\textheight]{anelamento.pdf}\\
+      {\tiny Anelamento nas camadas EM (a) e HAD (b).}
+    \end{column}
+  \end{columns}
+  \fonte{Figuras de Pinto, tese COPPE/UFRJ 2022.}
+\end{frame}
+
+%------------------------------------------------
+\section{Problema}
+%------------------------------------------------
+
+\begin{frame}{Crack}
+  \centering
+  \includegraphics[width=0.9\textwidth,height=0.78\textheight,keepaspectratio]{regioes_eta.pdf}
+\end{frame}
+
+\begin{frame}{Objetivos}
+  \large
+  \begin{itemize}
+    \item Testar o desempenho de diferentes estratégias.
+    \vspace{4mm}
+    \item Analisar qual estratégia consegue uma melhoria na análise estatística.
+    \vspace{4mm}
+    \item Analisar se essa diferença se traduz em melhorias no TSTR.
+  \end{itemize}
+\end{frame}
+
+%------------------------------------------------
+\section{Método}
+%------------------------------------------------
+
+\begin{frame}{Dados e pré-processamento}
+  \centering
+  \resizebox{0.95\textwidth}{!}{\input{tikz/s06_dados}}
+\end{frame}
+
+\begin{frame}{Três formulações de treino, mesma rede}
+  \centering
+  \resizebox{0.97\textwidth}{!}{\input{tikz/s07_formulacoes}}
+
+  \vspace{3mm}
+  \scriptsize
+  \begin{tabular}{lccc}
+    \toprule
+     & WGAN-GP & R3GAN & VAE \\
+    \midrule
+    Épocas / lote / dimensão de $z$ & 600 / 64 / 100 & 600 / 64 / 100 & 600 / 64 / 100 \\
+    Taxa de aprendizado ($G$; $D$) & $5\cdot10^{-5}$; $2\cdot10^{-4}$ & $5\cdot10^{-5}$; $2\cdot10^{-4}$ & $2\cdot10^{-4}$ \\
+    Penalidade & $\lambda = 10$ & $\gamma$: $0{,}05 \to 0{,}02$ & peso do $D_{\mathrm{KL}}$ até 1 \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Protocolo: avaliação estatística}
+  \centering
+  \vspace{8mm}\resizebox{0.97\textwidth}{!}{\input{tikz/s09_protocolo}}
+\end{frame}
+
+\begin{frame}{Avaliação estatística}
+  \centering
+  \resizebox{0.97\textwidth}{!}{\input{tikz/s10_estatistica}}
+\end{frame}
+
+\begin{frame}{Modificações sobre o baseline}
+  \normalsize
+  \begin{columns}[t]
+    \begin{column}{0.315\textwidth}
+      \begin{block}{Coordenadas dos anéis}
+        \begin{itemize}\setlength\itemsep{3pt}\setlength\leftmargin{3mm}\setbeamercolor{itemize item}{fg=black}\setbeamercolor{itemize subitem}{fg=black}
+          \item 8 canais fixos (CoordConv): 7 da camada e 1 da posição radial.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.315\textwidth}
+      \begin{block}{Anéis constantes}
+        \begin{itemize}\setlength\itemsep{3pt}\setlength\leftmargin{3mm}\setbeamercolor{itemize item}{fg=black}\setbeamercolor{itemize subitem}{fg=black}
+          \item Anéis com o mesmo valor em todo o treino, identificados em cada partição.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.315\textwidth}
+      \begin{block}{Normalização da soma}
+        \begin{itemize}\setlength\itemsep{3pt}\setlength\leftmargin{3mm}\setbeamercolor{itemize item}{fg=black}\setbeamercolor{itemize subitem}{fg=black}
+          \item As frações de energia de um evento real somam 1.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%------------------------------------------------
+\section{Resultados estatísticos}
+%------------------------------------------------
+
+\begin{frame}{Medidas estatísticas (elétrons)}
+  \centering
+  \large\renewcommand{\arraystretch}{1.5}\setlength{\tabcolsep}{3pt}
+  \begin{tabular}{lcccc}
+    \toprule
+    Medida & WGAN-GP & R3GAN & VAE & Treino \\
+    \midrule
+    $d_{\mathrm{JS}}$ por anel (\%) & \mstd{8{,}16}{0{,}18} & \mstb{7{,}74}{0{,}12} & \mstd{11{,}58}{0{,}34} & $6{,}94$ \\
+    Anéis aprovados, $\chi^2$ (\%) & \mstb{74{,}3}{2{,}3} & \mstd{68{,}4}{6{,}3} & \mstd{16{,}5}{7{,}6} & $94{,}0$ \\
+    Anéis aprovados, AD (\%) & \mstb{75{,}5}{3{,}8} & \mstd{62{,}3}{13{,}5} & \mstd{24{,}0}{9{,}5} & $94{,}8$ \\
+    $\varepsilon_C$ entre camadas ($\times 10^{-2}$) & \mstd{6{,}1}{1{,}0} & \mstd{7{,}2}{1{,}3} & \mstb{2{,}9}{0{,}5} & $3{,}0$ \\
+    $\overline{W_1}$ S$\times$S / R$\times$R & \mstb{1{,}003}{0{,}016} & \mstd{0{,}948}{0{,}018} & \mstd{0{,}909}{0{,}020} & $0{,}999$ \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+%------------------------------------------------
+\section{TSTR}
+%------------------------------------------------
+
+\begin{frame}{Protocolo: TSTR}
+  \centering
+  \vspace{8mm}
+  \resizebox{0.97\textwidth}{!}{\input{tikz/s09b_tstr}}
+\end{frame}
+
+\begin{frame}{TSTR: treino do classificador}
+  \centering
+  \resizebox{0.9\textwidth}{!}{\input{tikz/s09c_classificador}}
+\end{frame}
+
+\begin{frame}{Classificador treinado com eventos gerados (TSTR)}
+  \centering
+  \includegraphics[height=0.78\textheight]{tstr_delta_fa.pdf}
+\end{frame}
+
+\begin{frame}{Aumento de dados: reais + R3GAN}
+  \centering
+  \includegraphics[height=0.78\textheight]{tstr_aumentacao_delta_fa.pdf}
+\end{frame}
+
+%------------------------------------------------
+\section{Discussão e conclusões}
+%------------------------------------------------
+
+\begin{frame}{Conclusões}
+  \small
+  \begin{itemize}
+    \item Em $P_D = 95\%$, o SP do classificador treinado com eventos gerados fica a até $0{,}3$ p.p.\ do TRTR com a MLP e a até $0{,}7$ p.p.\ com a CNN.
+    \item O VAE fica abaixo das GANs nas medidas de cada anel, mas essa diferença não se traduz na mesma proporção no TSTR.
+    \item A hipótese da R3GAN se confirma com a CNN ($F_A$ menor em 9 das 10 rodadas) e não com a MLP ($p \geq 0{,}49$).
+    \item Como aumento de dados, os eventos da R3GAN não reduzem o $F_A$ em relação ao treino só com reais.
+  \end{itemize}
+\end{frame}
+
+\end{document}

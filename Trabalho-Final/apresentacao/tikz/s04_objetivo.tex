@@ -1,0 +1,18 @@
+% Esquema — objetivo: o gerador como fonte de eventos de treino no crack
+\begin{tikzpicture}[font=\scriptsize]
+  \node[bloco, fill=realclaro, text width=30mm] (real) at (-0.3,0)
+    {eventos reais do \textit{crack}\\{\tiny 34 mil elétrons, 7,9 mil jatos}};
+  \node[rede] (gen) at (3.3,0) {gerador};
+  \node[bloco, text width=24mm] (sint) at (6.6,0) {eventos gerados\\{\tiny em qualquer quantidade}};
+  \node[rede, fill=validclaro, minimum width=22mm] (clf) at (9.9,0) {classificador\\{\tiny elétron $\times$ jato}};
+  \draw[seta] (real) -- node[rotulo, above] {treina} (gen);
+  \draw[seta] (gen) -- node[rotulo, above] {gera} (sint);
+  \draw[seta] (sint) -- node[rotulo, above] {treina} (clf);
+
+  \node[bloco, fill=white, draw=black, text width=34mm] (q) at (9.9,-1.6)
+    {o desempenho em eventos reais\\é o mesmo do treino com reais?};
+  \draw[seta, densely dashed] (clf) -- (q);
+
+  % três formulações
+  \node[rotulo, anchor=north, text=gray] at (3.3,-0.65) {WGAN-GP, R3GAN ou VAE\\{\tiny mesma rede, muda o treino}};
+\end{tikzpicture}

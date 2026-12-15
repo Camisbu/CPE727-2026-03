@@ -1,0 +1,85 @@
+\section{Problema Abordado}\label{sec:problema}
+
+\subsection{Regiões do detector}\label{sec:regioes}
+
+A posição de uma partícula no ATLAS é descrita pelo ângulo azimutal $\phi$, em torno do feixe, e pela pseudorrapidez
+\begin{equation}
+  \eta = -\ln \tan\left(\theta/2\right),
+  \label{eq:eta}
+\end{equation}
+em que $\theta$ é o ângulo polar medido a partir do eixo do feixe~\cite{atlas2008detector}. O valor $\eta = 0$
+corresponde à direção perpendicular ao feixe, e $|\eta|$ cresce à medida que a direção se aproxima dele. A energia
+transversa $\ET$ é a projeção da energia no plano perpendicular ao feixe.
+
+O calorímetro é construído em partes que cobrem intervalos de $\eta$ diferentes. No eletromagnético, o barril cobre
+$|\eta| < 1{,}475$, e as tampas, $1{,}375 < |\eta| < 3{,}2$. O \textit{TileCal}, dividido em barril e barril estendido,
+cobre $|\eta| < 1{,}7$, o hadrônico de argônio líquido, $1{,}5 < |\eta| < 3{,}2$, e o calorímetro frontal (FCal) vai até
+$|\eta| = 4{,}9$~\cite{atlas2019calibration, atlas2008detector}.
+
+Como o material e a granularidade mudam com $\eta$, o \ringer{} treina um classificador para cada intervalo. A
+segmentação tem cinco regiões: barril ($|\eta| < 0{,}8$), barril estendido ($0{,}8 \leq |\eta| < 1{,}37$), \crack{}
+($1{,}37 \leq |\eta| < 1{,}54$), tampa ($1{,}54 \leq |\eta| < 2{,}37$) e final da tampa
+($2{,}37 \leq |\eta| < 2{,}5$)~\cite{pinto2022, ferreira2022aprendizado}. A \cref{fig:regioes} mostra essas fronteiras
+sobre os calorímetros.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{regioes_eta.pdf}
+  \caption{Corte esquemático, fora de escala, de um quadrante dos calorímetros, com as fronteiras das regiões do
+  \ringer{} em $|\eta|$. A barra escura representa os cintiladores entre os criostatos.}
+  \label{fig:regioes}
+\end{figure}
+
+\subsection{A região do \textit{crack}}\label{sec:crack}
+
+Este trabalho refere-se ao \crack{} como a região de pseudorrapidez $1{,}37 \leq |\eta| < 1{,}54$, que é o intervalo da
+segmentação do \ringer{}~\cite{pinto2022}. Quatro características dificultam a identificação de elétrons nesse
+intervalo:
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{transicao_ecal.pdf}
+  \caption{Corte longitudinal do calorímetro eletromagnético. Entre o barril (\textit{barrel}) e a tampa (\textit{endcap})
+  ficam as paredes dos criostatos, os serviços e cabos do detector interno (\textit{ID services+cables}) e os
+  cintiladores (\textit{scintillator}). Extraído de~\cite{pinto2022}.}
+  \label{fig:transicao}
+\end{figure}
+
+\begin{enumerate}
+  \item \textit{Material antes do calorímetro.} Há de 5 a quase 10 comprimentos de radiação antes da primeira camada
+  ativa~\cite[Seç.~2.1]{atlas2019calibration}, em parte por causa dos serviços e cabos do detector interno, concentrados
+  em $|\eta| \approx 1{,}4$~\cite[p.~18]{pinto2022}. O elétron perde energia e começa o chuveiro antes de chegar ao
+  calorímetro. A \cref{fig:transicao} mostra o que há entre o barril e a tampa.
+  \item \textit{Falha na primeira camada.} A camada de faixas finas cobre $|\eta| < 1{,}4$ e
+  $1{,}5 < |\eta| < 2{,}4$~\cite[Seç.~2.1]{atlas2019calibration}, e deixa um intervalo sem instrumentação dentro do
+  \crack{}. Essa camada corresponde a 64 dos 100 anéis do \ringer{}.
+  \item \textit{Resolução em energia.} A resolução piora na transição. O ATLAS a corrige em parte com cintiladores
+  colocados entre os criostatos, que chegam até $|\eta| = 1{,}6$~\cite{atlas2019calibration}.
+  \item \textit{Mistura de instrumentos.} O intervalo reúne o fim do barril, o começo da tampa e os serviços entre eles,
+  de modo que o perfil de um chuveiro muda com a posição dentro da própria região.
+\end{enumerate}
+
+Por essas razões, parte das medidas de precisão do ATLAS exclui o intervalo de
+transição~\cite[Seç.~9.1]{atlas2019calibration}. O filtro \textit{online}, porém, precisa decidir também sobre os
+elétrons que passam por ali.
+
+\subsection{Número de eventos e objetivo}\label{sec:escassez}
+
+Além da resposta do detector, a região tem menos eventos que o barril. O intervalo tem largura de 0,17 em $|\eta|$, e um
+classificador treinado por região só dispõe dos eventos que caem nele. No conjunto usado neste trabalho, antes do
+corte da \cref{sec:dados} e na faixa $30 < \ET < 40\GeV$, há \num{34460} elétrons e \num{7925} jatos no \crack{}, contra \num{242011} elétrons e \num{37959}
+jatos no barril ($|\eta| < 0{,}8$). Os jatos, a classe que o filtro precisa
+rejeitar, são os de menor número.
+
+Se um classificador treinado com eventos gerados tiver o mesmo desempenho de um treinado com eventos reais, o gerador
+pode servir de fonte de eventos, em qualquer quantidade, para essa região. A pergunta deste trabalho é se as amostras
+geradas preservam a informação que separa elétrons de jatos no \crack{}, e qual das três formulações de treino, \wgangp{},
+\rtgan{} ou \vae{}, preserva mais.
+
+A \rtgan{} mantém o treino adversarial da \wgangp{} e troca a perda. A perda relativística compara cada evento gerado
+com um evento real, e as penalidades $R_1$ e $R_2$ controlam o gradiente do crítico nos dois conjuntos. Com essas
+mudanças, o treino converge localmente e perde menos modos da distribuição~\cite{mescheder2018converge, sun2020landscape,
+huang2024gan}. Nossa hipótese é que a \rtgan{} reduz a distância entre as distribuições de cada anel em relação à
+\wgangp{} e, com isso, a diferença entre o classificador treinado com eventos gerados e o treinado com eventos reais. O
+\vae{} entra como segunda referência, de outro paradigma: no lugar do jogo entre gerador e crítico, ele maximiza o
+limite variacional da verossimilhança dos dados.

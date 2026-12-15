@@ -1,0 +1,81 @@
+\section{Introdução}\label{sec:introducao}
+
+O Grande Colisor de Hádrons (\textit{Large Hadron Collider}, LHC), do CERN, é um acelerador instalado num túnel circular
+de 27~km na fronteira entre a França e a Suíça~\cite{evans2008lhc}. Dois feixes de prótons, agrupados em pacotes,
+circulam em sentidos opostos e se cruzam a cada 25~ns em quatro pontos, onde ficam os experimentos ALICE, ATLAS, CMS e
+LHCb. No Run~3, a energia de centro de massa das colisões foi de 13,6~TeV~\cite{atlas2024detector}. O
+projeto de alta luminosidade (HL-LHC) prepara o acelerador para aumentar o número de colisões por
+cruzamento~\cite{atlas2017tdaq}.
+
+O ATLAS é um detector de propósito geral, formado por subsistemas concêntricos em torno do eixo do
+feixe~\cite{atlas2008detector, atlas2024detector}. De dentro para fora, o detector interno mede as trajetórias das
+partículas carregadas num campo magnético, os calorímetros medem a energia e o espectrômetro de múons registra as
+partículas que atravessam os calorímetros.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{calorimetros_atlas.png}
+  \caption{Os calorímetros do ATLAS: barril (\textit{barrel}) e tampas (\textit{end-cap}) do eletromagnético de argônio
+  líquido (LAr), barril e barril estendido do \textit{TileCal}, tampas hadrônicas de argônio líquido (HEC) e calorímetro
+  frontal (FCal). Extraído de~\cite{pinto2022}.}
+  \label{fig:calorimetros}
+\end{figure}
+
+Os calorímetros são de amostragem: placas de um material denso provocam o chuveiro de partículas, e um material ativo,
+intercalado, mede a energia depositada. O calorímetro eletromagnético usa chumbo e argônio líquido (LAr). O hadrônico
+usa aço e telhas cintilantes (\textit{TileCal}) na parte central, e argônio líquido com cobre nas
+tampas~\cite{atlas2008detector} (\cref{fig:calorimetros}). Elétrons e fótons depositam quase toda a energia na parte eletromagnética, enquanto os
+jatos, formados por hádrons, alcançam a parte hadrônica.
+
+O calorímetro eletromagnético tem três camadas em profundidade, precedidas, na região central, por um pré-amostrador que
+corrige a energia perdida antes do calorímetro~\cite{atlas2019calibration}. A primeira camada é dividida em faixas finas
+em $\eta$, a segunda absorve a maior parte da energia do chuveiro eletromagnético e a terceira mede o que passa da
+segunda. Essa divisão em profundidade e a granularidade lateral descrevem a forma do chuveiro, que
+difere entre elétrons e jatos.
+
+O LHC produz até 40 milhões de cruzamentos por segundo, e o ATLAS grava apenas uma fração deles. O sistema de filtragem
+(\textit{trigger}) decide em tempo real quais eventos guardar. No Run~2, um primeiro nível em \textit{hardware} reduzia a
+taxa para até 100~kHz, e um nível de alto nível (\textit{High Level Trigger}, HLT), em \textit{software}, para cerca de
+1~kHz~\cite{atlas2017trigger}. Os elétrons estão entre os objetos selecionados, porque aparecem no estado final de
+processos de interesse, e precisam ser separados dos jatos, que são mais numerosos~\cite{atlas2020egamma}.
+
+Na etapa rápida do HLT, essa separação é feita pelo \ringer{}~\cite{anjos2006neural, torres2010}. O algoritmo parte de
+uma região de interesse de $0{,}4 \times 0{,}4$ em $\eta \times \phi$ em torno do candidato. Em cada uma das sete camadas do
+calorímetro, a célula mais energética forma o primeiro anel, e cada anel seguinte é a moldura de células em volta do
+anterior (\cref{fig:anelamento}). O valor de um anel é a soma das energias das suas células, convertida em energia
+transversa~\cite{pinto2022}. Um conjunto de redes neurais, cada uma treinada para uma região de $\eta$ e $\ET$,
+classifica o candidato a partir dos 100 anéis~\cite{pinto2022, ferreira2022aprendizado, atlas2024trigger}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.85\columnwidth]{anelamento.pdf}
+  \caption{Anelamento nas camadas eletromagnéticas (a) e hadrônicas (b). Em cada camada, a célula mais energética está em
+  vermelho, e os anéis em volta dela alternam branco e preto. Extraído de~\cite{pinto2022}.}
+  \label{fig:anelamento}
+\end{figure}
+
+No HL-LHC, a arquitetura do \textit{trigger} muda: o primeiro nível passa a aceitar até 1~MHz, e a seleção em
+\textit{software}, chamada de \textit{Event Filter}, grava até 10~kHz~\cite{atlas2017tdaq}. O \textit{software} passa a
+receber dez vezes mais eventos do que no Run~2, e os classificadores precisam de dados de treino para todas as regiões do
+detector. Em regiões de baixa estatística, como o \crack{} entre o barril e a tampa, há menos eventos simulados que no barril para
+treinar e avaliar esses classificadores (\cref{sec:problema}).
+
+Redes geradoras diferenciáveis aprendem a produzir amostras a partir da distribuição dos dados de
+treino~\cite[Cap.~20]{goodfellow2016deep}. Em física de altas energias, redes adversariais generativas já foram usadas
+para gerar imagens de jatos~\cite{oliveira2017lagan}, chuveiros em calorímetros~\cite{paganini2018calogan} e eventos com
+dois jatos~\cite{disipio2019dijetgan}, e o ATLAS as incorporou à sua simulação rápida~\cite{atlas2022atlfast3}. O
+CaloChallenge comparou dezenas de modelos na simulação de calorímetros~\cite{amram2025calochallenge}.
+
+O foco desses trabalhos é a simulação rápida, em que as amostras são avaliadas pela concordância com a simulação
+detalhada. Este trabalho avalia se amostras geradas preservam a informação que um classificador de anéis usa para separar
+elétrons de jatos na região do \crack{}. As contribuições são:
+\begin{itemize}
+  \item a comparação entre \wgangp{}, \rtgan{} e \vae{} com a mesma arquitetura de geração e os mesmos dados;
+  \item a avaliação pelo classificador, treinado com eventos gerados e testado em eventos reais, junto com testes
+  estatísticos anel a anel e medidas de correlação entre as camadas;
+  \item a medida do efeito de três componentes de arquitetura que incorporam o que se conhece sobre os anéis.
+\end{itemize}
+
+A \cref{sec:problema} descreve as regiões do detector e o problema no \crack{}. A \cref{sec:revisao} revisa a literatura,
+a \cref{sec:metodo} apresenta o método, a \cref{sec:resultados} discute os resultados e a \cref{sec:conclusao} conclui o
+trabalho.
