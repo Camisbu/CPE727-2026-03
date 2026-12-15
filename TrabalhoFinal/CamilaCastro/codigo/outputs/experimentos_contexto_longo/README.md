@@ -13,7 +13,7 @@ Esta pasta reúne os **resultados originais de três protocolos complementares**
 ## Relação com `analise_qualitativa/`
 
 - **Nesta pasta:** arquivos exportados das execuções originais (parâmetros e métricas de validação/teste, além de `previsoes_teste_final.csv`).
-- **Em [`analise_qualitativa/`](../../analise_qualitativa/README.md):** previsões correspondentes preparadas para comparação **artigo a artigo**, com identificador estável, rótulo real, predição e atribuição aos cinco blocos disjuntos do mesmo teste.
+- **Em [`analise_qualitativa/`](../../analise_qualitativa/):** previsões correspondentes preparadas para comparação **artigo a artigo**, com identificador estável, rótulo real, predição e atribuição aos cinco blocos disjuntos do mesmo teste.
 
 Para o NorBERTo 128, consulte [os cinco blocos](../../analise_qualitativa/norberto_128_cinco_blocos.csv) e [as previsões alinhadas](../../analise_qualitativa/norberto_128_previsoes_teste.csv).
 
