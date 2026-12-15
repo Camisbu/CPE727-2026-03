@@ -39,6 +39,7 @@ Consulte [MAPA_DOS_EXPERIMENTOS.md](MAPA_DOS_EXPERIMENTOS.md), que liga **cada m
 - [`codigos/`](codigos/) — scripts e notebooks originais, **sem modificação do conteúdo**.
 - [`analise_qualitativa/`](analise_qualitativa/) — previsões individuais, cinco blocos, e exemplos de erros.
 - [`outputs/`](outputs/) — métricas, parâmetros, matrizes e resumos produzidos pelos experimentos, com diretórios originais preservados.
+- [**`outputs/repeticoes/README.md`**](outputs/repeticoes/README.md) — **índice das três redes neurais nas seeds 43 e 44**, incluindo links para os notebooks BiLSTM. Checkpoints ausentes são indicados explicitamente.
 - [`ferramentas/`](ferramentas/) — scripts **adicionais** desta organização para verificação dos CSVs e avaliação independente da regressão.
 - [`historico_exploratorio/`](historico_exploratorio/) — scripts que não devem ser confundidos com os seis protocolos finais.
 - [`AUDITORIA_E_LIMITACOES.md`](AUDITORIA_E_LIMITACOES.md) — inventário das lacunas do ZIP recebido e limitações de reprodução.
