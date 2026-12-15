@@ -20,6 +20,6 @@
 
 **Origem:** logs salvos nos notebooks, métricas exportadas e Tabela 4 do artigo. As partições de treino/validação/teste permaneceram fixas (divisão seed 42). As seeds 43/44 variaram a inicialização do treinamento.
 
-**Limitações:** os checkpoints não foram incluídos. Os resultados completos das seeds 43/44 de BERTimbau não estavam no ZIP original, e os módulos originais específicos de treinamento do NorBERTo 43/44 também não foram exportados. Ver [auditoria](../../AUDITORIA_E_LIMITACOES.md) e [mapa dos experimentos](../../MAPA_DOS_EXPERIMENTOS.md).
+**Limitações:** os checkpoints não foram incluídos. Os resultados completos das seeds 43/44 de BERTimbau não estavam no ZIP original, e os módulos originais específicos de treinamento do NorBERTo 43/44 também não foram exportados. Consulte o [mapa dos experimentos](../../MAPA_DOS_EXPERIMENTOS.md).
 
 **Nota:** os *cinco blocos* em `analise_qualitativa/` são **subconjuntos do teste**, não cinco novas execuções de treinamento.
