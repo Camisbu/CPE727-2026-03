@@ -1,0 +1,203 @@
+\section{Método Proposto}\label{sec:metodo}
+
+Comparamos três modelos generativos com a mesma arquitetura de geração e os mesmos dados. O que muda
+entre eles é a formulação do treino: a perda da \wgangp{}, a perda da \rtgan{} e o limite variacional
+do \vae{}. Esta seção descreve os dados, a arquitetura, o treinamento de cada modelo e as medidas usadas
+para avaliar as amostras.
+
+\subsection{Dados e pré-processamento}\label{sec:dados}
+
+Usamos o conjunto de dados MC21 do grupo \ringer{} da UFRJ, formado por simulações de Monte Carlo do ATLAS. Cada
+evento é representado pelos 100 anéis de energia do \ringer{}.
+Os anéis se dividem entre as sete camadas do calorímetro: 8 no pré-amostrador (PS), 64, 8 e 8 nas três
+camadas eletromagnéticas (EM1, EM2 e EM3) e 4 em cada uma das três camadas hadrônicas (HAD1, HAD2 e HAD3).
+
+Selecionamos os eventos da região do \crack{}, com $30 < \ET < 40\GeV$ e $1{,}37 < |\eta| < 1{,}54$. A classe de elétrons reúne os
+candidatos aprovados no critério \textit{tight} da identificação \textit{offline} por
+verossimilhança~\cite{atlas2019electron}, e a classe de jatos, os reprovados no critério \textit{very loose}.
+Treinamos um modelo para cada classe.
+
+O pré-processamento tem três etapas, nesta ordem:
+\begin{enumerate}
+  \item \textit{Seleção dos eventos.} Alguns anéis têm energia negativa, resultado de flutuações causadas pelo
+  empilhamento de colisões e, em menor grau, pelo ruído eletrônico~\cite[Seç.~3.1.2]{atlas2017topocluster}. Retiramos os eventos em que essa parcela é
+  grande, porque ela cancela a energia positiva, e a divisão pela soma dos anéis, feita na etapa seguinte, produz
+  valores extremos. Mantemos os eventos com $\sum_i e_i / \sum_i |e_i| \geq 0{,}3$, em que $e_i$ é a energia do
+  anel $i$. Nesse limite, a energia negativa corresponde a 35\% da soma dos valores absolutos. O ATLAS adota um
+  critério semelhante na reconstrução de jatos, em que só entram os agrupamentos de células com energia total
+  positiva~\cite{atlas2017topocluster}. O limiar de $0{,}3$ foi ajustado manualmente na etapa de análise de dados, pelo
+  histograma da razão, de modo a retirar menos de 1\% dos eventos de cada classe. Saem 201 elétrons ($0{,}58\%$) e
+  1 jato ($0{,}01\%$), e restam \num{34259} elétrons e \num{7924} jatos.
+  \item \textit{Normalização por evento.} Cada anel é dividido pela soma dos anéis do evento e passa a
+  representar uma fração da energia, $f_i = e_i / \sum_j e_j$.
+  \item \textit{Padronização por anel.} Cada fração é transformada em $x_i = (f_i - \mu_i)/\sigma_i$, com a média
+  $\mu_i$ e o desvio $\sigma_i$ calculados só na partição de treino. A transformação é afim, portanto preserva a
+  forma da distribuição de cada anel e equilibra o peso de anéis com energias de escalas diferentes.
+\end{enumerate}
+
+\subsection{Arquitetura comum}\label{sec:arquitetura}
+
+O gerador das GANs e o decodificador do \vae{} são a mesma rede, apresentada na \cref{fig:arquitetura}, no \cref{ap:arquitetura}. Uma
+camada linear leva o vetor latente $\bm{z} \in \mathbb{R}^{100}$ a um mapa de 32 canais e 25 posições. Dois
+blocos \textit{resize conv}, cada um com ampliação por fator 2 seguida de convolução unidimensional, produzem 128 canais e 100
+posições. Uma convolução reduz o mapa a 64 canais, e a última gera os 100 anéis. As convoluções têm núcleo de
+tamanho 3, e todas, exceto a última, são seguidas de LeakyReLU~\cite[Seç.~6.3.1]{goodfellow2016deep} com inclinação $0{,}2$.
+
+O crítico das GANs e o codificador do \vae{} também compartilham o mesmo corpo: quatro convoluções de passo 2~\cite[Seç.~9.5]{goodfellow2016deep},
+com 16, 32, 64 e 128 canais, que resumem os 100 anéis em 896 atributos. No crítico, uma camada linear leva os
+atributos a um escalar. No codificador, duas camadas lineares fornecem a média e o logaritmo da variância do vetor
+latente (\cref{fig:arquitetura_critico,fig:arquitetura_vae}).
+
+Três componentes incorporam à rede o que se conhece sobre os anéis:
+
+\textit{Coordenadas dos anéis.} A convolução aplica os mesmos pesos em todas as posições~\cite[Seç.~9.2]{goodfellow2016deep}, mas a posição de um anel
+define a camada e a distância ao centro do chuveiro. Seguindo a CoordConv~\cite{liu2018coordconv}, concatenamos oito canais
+fixos à entrada das três primeiras convoluções do gerador e das quatro convoluções do crítico: sete indicam a camada, e
+um, a posição radial do anel dentro dela. A última convolução do gerador, que produz os anéis, não recebe esses canais.
+
+\textit{Fixação dos anéis constantes.} Anéis que têm o mesmo valor em todos os eventos de treino são identificados em
+cada partição, e a saída da rede nesses anéis é substituída pelo valor constante.
+
+\textit{Normalização da soma.} As frações de energia de um evento real somam 1. Impomos essa restrição na saída da rede,
+como em~\cite{beucler2021enforcing}, mas com uma correção multiplicativa. A saída é levada de volta à escala de frações,
+$\hat{f}_i = \mu_i + \sigma_i \hat{x}_i$, e os anéis não constantes, que formam o conjunto $L$, são corrigidos por
+\begin{equation}
+  \hat{f}_i' = \hat{f}_i \, \frac{a}{\max\left(\sum_{j \in L} \hat{f}_j,\; 0{,}1\,a\right)}, \quad i \in L,
+  \label{eq:soma}
+\end{equation}
+em que $a = 1 - \sum_{j \notin L} \hat{f}_j$ é a energia disponível para os anéis de $L$. O piso $0{,}1\,a$ evita a
+divisão por valores próximos de zero no início do treino. Em seguida, as frações voltam à escala padronizada. A
+correção é proporcional ao valor de cada anel e é diferenciável, de modo que o gradiente da perda a atravessa.
+
+\subsection{Formulações de treino}\label{sec:treino}
+
+\textit{\wgangp{}.} O crítico $D$ e o gerador $G$ minimizam~\cite[Seç.~16.2]{smola2026dive}
+\begin{align}
+  \mathcal{L}_D &= \E\left[D(G(\bm{z}))\right] - \E\left[D(\bm{x})\right]
+     + \lambda\, \E\left[\left(\lVert \nabla D(\hat{\bm{x}}) \rVert_2 - 1\right)^2\right], \label{eq:wgan_d} \\
+  \mathcal{L}_G &= -\E\left[D(G(\bm{z}))\right], \label{eq:wgan_g}
+\end{align}
+em que $\bm{x}$ é um evento real e $\hat{\bm{x}}$ é um ponto sorteado no segmento entre um evento real e um gerado.
+
+\textit{\rtgan{}.} A perda compara pares de eventos reais e gerados, e as penalidades $R_1$ e $R_2$ atuam sobre o
+gradiente do crítico nos dois conjuntos~\cite[Seç.~16.3 e 16.4]{smola2026dive}:
+\begin{align}
+  \mathcal{L}_D &= \E\left[\zeta\left(D(G(\bm{z})) - D(\bm{x})\right)\right] + R_1 + R_2, \label{eq:r3gan_d} \\
+  \mathcal{L}_G &= \E\left[\zeta\left(D(\bm{x}) - D(G(\bm{z}))\right)\right], \label{eq:r3gan_g}
+\end{align}
+com $\zeta(t) = \log(1 + e^{t})$, $R_1 = \frac{\gamma}{2}\E\left[\lVert \nabla D(\bm{x}) \rVert_2^2\right]$ e
+$R_2 = \frac{\gamma}{2}\E\left[\lVert \nabla D(G(\bm{z})) \rVert_2^2\right]$. O peso $\gamma$ decresce de $0{,}05$ a
+$0{,}02$, em cosseno, até a época 300 e permanece constante depois.
+
+\textit{\vae{}.} O codificador $q(\bm{z} \mid \bm{x})$ e o decodificador $p(\bm{x} \mid \bm{z})$
+minimizam~\cite[Seç.~20.10.3]{goodfellow2016deep}
+\begin{equation}
+  \mathcal{L} = -\E_{q(\bm{z} \mid \bm{x})}\left[\log p(\bm{x} \mid \bm{z})\right]
+     + \KL\left(q(\bm{z} \mid \bm{x}) \,\Vert\, p(\bm{z})\right),
+  \label{eq:vae}
+\end{equation}
+com $p(\bm{z}) = \mathcal{N}(\bm{0}, \bm{I})$ e $p(\bm{x} \mid \bm{z})$ gaussiana, de desvio $\sigma$ comum a todos os
+anéis e aprendido com a rede~\cite{rybkin2021simple}. O peso do termo $\KL$ cresce até 1 nas dez primeiras épocas. Na
+geração, o ruído do decodificador é somado à saída da rede antes da fixação dos anéis constantes e da normalização da soma, porque a média
+do decodificador, sozinha, omite parte da variância prevista pelo modelo.
+
+A \cref{tab:hiperparametros} lista os hiperparâmetros. Os três modelos usam o otimizador Adam~\cite[Seç.~8.5.3]{goodfellow2016deep} com
+taxa de aprendizado constante. Nas GANs, as amostras vêm de uma cópia do gerador cujos pesos são a média móvel
+exponencial (EMA) dos pesos treinados~\cite[Seç.~8.7.3]{goodfellow2016deep}.
+
+\input{tabelas/hiperparametros}
+
+\subsection{Protocolo de comparação}\label{sec:protocolo}
+
+Dividimos os eventos de cada classe em 10 partições por validação cruzada \textit{k-fold}. Em cada rodada, nove
+partições treinam o modelo e a décima é usada na avaliação. Os três modelos recebem as mesmas partições, e cada um gera
+um número de eventos igual ao da partição de avaliação. Reportamos a média e o desvio padrão sobre as 10 rodadas.
+
+Como as partições são as mesmas, a diferença entre dois modelos é calculada dentro de cada rodada. Reportamos a média
+dessas diferenças e em quantas das 10 rodadas cada modelo teve o menor erro. No classificador, aplicamos também às 10
+diferenças o teste de postos sinalizados de Wilcoxon~\cite{wilcoxon1945individual}.
+
+Duas amostras finitas da mesma distribuição também diferem entre si. Para medir essa diferença, aplicamos as mesmas
+medidas a dois grupos disjuntos de eventos reais, do tamanho de uma partição. O resultado, chamado de referência real, indica o valor esperado de um
+gerador que reproduz a distribuição dos dados.
+
+\subsection{Avaliação estatística}\label{sec:avaliacao}
+
+\textit{Distância de Jensen--Shannon.} Para cada anel, calculamos a distância entre os histogramas $P$, dos eventos reais,
+e $Q$, dos gerados~\cite{lin1991divergence, endres2003metric}:
+\begin{equation}
+  d_{\mathrm{JS}}(P, Q) = \sqrt{\tfrac{1}{2} \KL(P \,\Vert\, M) + \tfrac{1}{2} \KL(Q \,\Vert\, M)},
+  \label{eq:js}
+\end{equation}
+com $M = \frac{1}{2}(P + Q)$. Os dois histogramas usam os mesmos \textit{bins}, de largura igual, entre o menor e o maior valor
+dos dois conjuntos juntos. O número de \textit{bins} é a parte inteira da raiz quadrada do número de eventos reais: cerca
+de 58 para os elétrons e 28 para os jatos. Com o logaritmo natural, o valor máximo
+é $\sqrt{\ln 2}$, e reportamos $d_{\mathrm{JS}}$ como porcentagem desse máximo.
+
+\textit{Largura do chuveiro.} Para cada camada, calculamos $R_\eta$, a energia dos anéis 0 e 1 dividida pela energia dos
+anéis 0 a 3. Os dois primeiros anéis cobrem uma janela de $3 \times 3$ células em torno da célula mais energética, e os
+quatro primeiros, uma de $7 \times 7$. A razão segue a ideia da variável $R_\eta$ do ATLAS, que compara janelas de células da
+EM2 para medir a largura lateral do chuveiro~\cite{atlas2019electron}. Aplicamos a $R_\eta$ as mesmas medidas dos anéis.
+Deixamos de fora as camadas em que a janela de $7 \times 7$ tem energia menor ou igual a zero em mais de 10\% dos eventos
+reais, porque nelas o denominador é ruído em torno de zero.
+
+\textit{Testes de aderência.} Aplicamos a cada anel os testes $\chi^2$, Kolmogorov--Smirnov (KS) e
+Anderson--Darling (AD)~\cite{scholz1987ksample} de duas amostras, com a hipótese nula de que eventos reais e gerados seguem a
+mesma distribuição. O $\chi^2$ compara as contagens de histogramas com o mesmo número de \textit{bins} do
+$d_{\mathrm{JS}}$, mas com limites nos quantis dos dois conjuntos juntos, de modo que cada \textit{bin} recebe uma fração
+parecida dos eventos; o KS usa a maior diferença entre as distribuições
+acumuladas, e o AD dá mais peso às caudas. Contamos um anel como aprovado quando $p > 0{,}05$, ou seja, quando o teste não
+rejeita a hipótese nula. Aplicamos os mesmos testes à soma da energia em cada camada.
+
+\textit{Diversidade.} Um gerador pode acertar a distribuição de cada anel e, ainda assim, produzir eventos parecidos entre
+si. Para medir a variação entre eventos, tratamos os 100 anéis de um evento como uma amostra e calculamos a distância de
+Wasserstein de ordem 1 entre dois eventos. Em uma dimensão, ela é a área entre as funções de distribuição acumulada $F_a$ e
+$F_b$ dos dois eventos~\cite{ramdas2017wasserstein}:
+\begin{equation}
+  W_1 = \int_{-\infty}^{\infty} \left| F_a(u) - F_b(u) \right| \, du.
+  \label{eq:w1}
+\end{equation}
+Calculamos $W_1$ entre pares de eventos reais (R$\times$R), entre um real e um gerado (R$\times$S) e entre dois gerados
+(S$\times$S). A razão entre as médias de S$\times$S e de R$\times$R vale 1 quando os eventos gerados variam tanto quanto os
+reais e fica abaixo de 1 quando variam menos. A comparação entre distâncias de pares de amostras, com a referência
+entre amostras reais, segue a avaliação de diversidade de imagens geradas por GANs em~\cite{nascimento2025synthetic}.
+
+\textit{Correlação.} As medidas anteriores tratam cada anel em separado. Para avaliar a relação entre eles, comparamos as
+matrizes de correlação de Pearson dos eventos reais, $\Creal$, e dos gerados, $\Csint$, pelo erro médio
+\begin{equation}
+  \varepsilon_C = \frac{2}{n(n-1)} \sum_{i < j} \left| \Csint^{(i,j)} - \Creal^{(i,j)} \right|,
+  \label{eq:correlacao}
+\end{equation}
+em que $n$ é o número de anéis não constantes. Calculamos o mesmo erro entre as somas de energia das sete camadas, com
+$n = 7$. Nas correlações, a referência real compara duas metades da partição de avaliação.
+
+\subsection{Avaliação pelo classificador}\label{sec:tstr}
+
+A avaliação principal segue o protocolo \textit{Train on Synthetic, Test on Real} (TSTR)~\cite{esteban2017tstr}: um
+classificador treinado só com eventos gerados é testado em eventos reais. O mesmo classificador treinado com eventos reais
+(\textit{Train on Real, Test on Real}, TRTR) serve de referência. A diferença entre os dois mede quanto da informação que
+separa elétrons de jatos foi preservada pelo gerador.
+
+Em cada rodada da \cref{sec:protocolo}, cada modelo gera o mesmo número de elétrons e de jatos da partição de treino, e a
+partição de avaliação serve de teste para todas as fontes de dados. Dentro de cada fonte, o classificador é treinado com
+uma segunda validação cruzada, estratificada, de 5 partições, com 5 inicializações em cada uma. O treino para após 50
+épocas sem aumento do SP máximo na validação interna, e a inicialização de maior SP é mantida.
+
+Avaliamos dois classificadores: uma rede \textit{multilayer perceptron} (MLP) com uma camada oculta de 5 neurônios e uma
+rede convolucional (CNN) unidimensional com duas camadas convolucionais, de 16 e 32 filtros, e uma camada densa de 16
+neurônios.
+
+O desempenho é medido pela probabilidade de detecção $\PD$, fração de elétrons aceitos, pela probabilidade de falso alarme
+$\FA$, fração de jatos aceitos como elétrons, e pelo índice SP~\cite{ferreira2022aprendizado}:
+\begin{equation}
+  \SP = \sqrt{\sqrt{\PD\,(1-\FA)} \cdot \frac{\PD + (1-\FA)}{2}}.
+  \label{eq:sp}
+\end{equation}
+O corte na saída do classificador é ajustado para $\PD$ de 90\%, 95\% e 99\%. Com $\PD$ fixo, a comparação entre as fontes de
+dados é feita por $\FA$ e pelo SP.
+
+Também testamos o uso dos eventos gerados como aumento de dados, só com a \rtgan{}, o modelo mais próximo do TRTR com a
+CNN (\cref{sec:res_tstr}). O treino de cada rodada junta os eventos reais da partição de treino e a mesma quantidade de
+eventos gerados, por classe. A validação cruzada interna divide só os eventos reais, com as mesmas partições do TRTR, e
+os eventos gerados entram inteiros no treino de cada partição interna. A parada antecipada e a escolha da inicialização
+usam só a parte real. Assim, a comparação com o TRTR é pareada, e o teste é o mesmo.

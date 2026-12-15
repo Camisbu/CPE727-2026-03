@@ -1,0 +1,25 @@
+% Esquema — treino do classificador no TSTR (uma fonte de dados, uma rodada)
+\definecolor{sintverdeclaro}{HTML}{D5EFD0}
+\begin{tikzpicture}[font=\scriptsize]
+  \node[bloco, fill=sintverdeclaro, minimum width=34mm, minimum height=13mm] (ent) at (0,0)
+    {\textbf{Entrada}\\[1pt] 100 anéis padronizados\\{\tiny eventos gerados: elétrons e jatos}};
+  \node[rede, minimum width=34mm, minimum height=13mm] (clf) at (5.2,0)
+    {\textbf{MLP} \\{\tiny 1 camada oculta, 5 neurônios}};
+  \node[rede, minimum width=34mm, minimum height=13mm] (cnn) at (5.2,-1.9)
+    {\textbf{CNN 1D} \\{\tiny conv. 16 e 32 filtros, densa 16}};
+  \node[bloco, fill=white, minimum width=26mm, minimum height=13mm] (sai) at (10.2,-0.95)
+    {\textbf{Saída}\\ elétron ou jato};
+  \draw[seta] (ent.east) -- ++(0.6,0) |- (clf.west);
+  \draw[seta] (ent.east) -- ++(0.6,0) |- (cnn.west);
+  \draw[seta] (clf.east) -- ++(0.6,0) |- (sai.west);
+  \draw[seta] (cnn.east) -- ++(0.6,0) |- (sai.west);
+
+  \node[bloco, fill=white, minimum width=34mm, minimum height=14mm] (cv) at (0,-4.6)
+    {\textbf{Validação cruzada interna}\\ 5 partições, estratificada};
+  \node[bloco, fill=white, minimum width=34mm, minimum height=14mm] (ini) at (5.2,-4.6)
+    {\textbf{Inicializações}\\ 5 por partição\\{\tiny 25 treinos por classificador}};
+  \node[bloco, fill=white, minimum width=40mm, minimum height=14mm] (par) at (10.6,-4.6)
+    {\textbf{Critério de parada}\\ 50 épocas sem aumento\\ do SP máximo na validação};
+  \draw[seta] (cv) -- (ini); \draw[seta] (ini) -- (par);
+  \node[rotulo, anchor=north] at (5.2,-5.9) {mantida a inicialização de maior SP};
+\end{tikzpicture}
